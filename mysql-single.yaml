@@ -9,6 +9,16 @@ services:
       MYSQL_ROOT_HOST: "%"
     volumes:
       - mysql-data:/var/lib/mysql:Z
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        mkdir -p /var/log/mysql
+        tail -F /var/log/mysql/general.log 2>/dev/null &
+        exec docker-entrypoint.sh \
+          --general-log=1 \
+          --log-output=FILE \
+          --general-log-file=/var/log/mysql/general.log
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent"]
       interval: 10s
